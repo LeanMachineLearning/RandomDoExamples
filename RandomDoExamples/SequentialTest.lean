@@ -94,8 +94,6 @@ theorem seqTest_spec (μ : Measure ℝ) [IsProbabilityMeasure μ] {eValue : ℝ 
   case vc8 => simp
   case vc9 _ E n =>
     -- `α * E` is a supermartingale, and it is at least `1` when the test rejects.
-    simp (disch := exact measurable_fun_forInStep (by fun_prop) (by fun_prop)) only
-      [binderNameHint, wp_ite_mPure]
     calc _ ≤ ∫⁻ x, ENNReal.ofReal (α * E) * ENNReal.ofReal (eValue x) ∂μ :=
           lintegral_mono fun x ↦ by
             rw [← ENNReal.ofReal_mul' (h0 x), mul_assoc]

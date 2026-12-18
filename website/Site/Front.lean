@@ -12,7 +12,7 @@ set_option verso.exampleModule "RandomDoExamples.FairCoin"
 
 Each program is written once, and can be read in two ways.
 
-* In the monad `Measure`, with real numbers, the program *is* a probability distribution. We prove theorems about it in [Lean](https://lean-lang.org).
+* In the monad `Measure`, with real numbers, the program defines a measure on its outputs. We can prove in [Lean](https://lean-lang.org) that it is a probability distribution by showing `IsProbabilityMeasure`.
 * In the monad `VariatesIO`, with floating-point numbers, it draws pseudorandom numbers. We run it.
 
 # An example
@@ -61,7 +61,7 @@ The examples do not show everything. For instance, invariants can also be writte
 # The algorithms
 
 ::::htmlDiv (class := "examples")
-* [Rejection sampling](rejection/): A loop that rejects is conditioning.
+* [Rejection sampling](rejection/): A positive chance of acceptance gives a sample from the conditional distribution.
 * [Von Neumann’s fair coin](fair-coin/): A fair coin from any biased coin.
 * [Marsaglia’s polar method](polar-method/): Two independent Gaussians from uniform points of a square.
 * [Reservoir sampling](reservoir/): A uniform element of a stream of unknown length.

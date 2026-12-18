@@ -121,10 +121,8 @@ theorem reservoir_spec {Q : α → ℝ≥0∞} (hQ : Measurable Q) (a : α) (xs 
   case vc6 _ x rest _ kept k _ =>
     -- The invariant is preserved by a round.
     have hmean := mean_eq k rest.length (Q x) (Q kept) (rest.map Q).sum
-    simp (disch := exact measurable_fun_forInStep (by fun_prop) (by fun_prop)) only
-      [binderNameHint, wp_ite_mPure, lintegral_uniformOn_Ico, List.map_cons, List.sum_cons,
-        List.length_cons, hmean]
-    simp [n, apply_ite, ENNReal.div_eq_inv_mul]
+    simp only [lintegral_uniformOn_Ico, List.map_cons, List.sum_cons, List.length_cons, hmean]
+    simp [n, ENNReal.div_eq_inv_mul]
   -- The other goals ask that the functions involved are measurable.
   all_goals first
     | fun_prop

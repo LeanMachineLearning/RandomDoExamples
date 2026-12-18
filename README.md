@@ -4,11 +4,11 @@ Classic randomized algorithms written with [RandomDo](https://github.com/LeanMac
 
 Website: <https://leanmachinelearning.org/RandomDoExamples/>
 
-Each program is written once, over any monad that can draw random numbers. Read in the monad `Measure` with real numbers, it is a probability distribution, and the theorems are about it. Read in the monad `VariatesIO` with floating-point numbers, it runs.
+Each program is written once, over any monad that can draw random numbers. Read in the monad `Measure` with real numbers, it defines a measure on its outputs. Proving `IsProbabilityMeasure` shows that this measure has total mass one. Read in the monad `VariatesIO` with floating-point numbers, it runs.
 
 | Example | Theorem |
 |---|---|
-| [Rejection sampling](RandomDoExamples/Rejection.lean) | The output is the conditional distribution. |
+| [Rejection sampling](RandomDoExamples/Rejection.lean) | With positive acceptance probability, the program returns almost surely and samples from the conditional distribution. |
 | [Von Neumann's fair coin](RandomDoExamples/FairCoin.lean) | The output is a fair coin, for every bias `0 < p < 1`. |
 | [Marsaglia's polar method](RandomDoExamples/PolarMethod.lean) | The output is a pair of independent standard Gaussians. |
 | [Reservoir sampling](RandomDoExamples/Reservoir.lean) | Each element of the stream has the same probability. |
