@@ -99,7 +99,7 @@ The tactic `rdo_prob` proves that a program is a probability measure, that is, t
 ```anchor isProbabilityMeasure_epsGreedy
 /-- The program returns with probability `1`. -/
 theorem isProbabilityMeasure_epsGreedy {K : ℕ} (hK : 0 < K) (reward : ℕ → Measure ℝ)
-    [∀ i, IsProbabilityMeasure (reward i)] (ε : ℝ) (T : ℕ) :
+    [∀ i, IsProbabilityMeasure (reward i)] (ε : ℝ) (hε : ε ∈ unitInterval) (T : ℕ) :
     IsProbabilityMeasure (epsGreedy (m := Measure) K reward ε T) := by
   rdo_prob
   -- What is left is that the updates of the two tables are measurable.

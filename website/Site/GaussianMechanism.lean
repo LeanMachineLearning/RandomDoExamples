@@ -48,8 +48,8 @@ On neighboring data sets, the probabilities of every event are close:
 ```anchorTerm noisySum_private
 theorem noisySum_private {v : ℝ≥0} (hv : v ≠ 0) {ε : ℝ} (hε : 1 / (2 * v) ≤ ε) {xs ys : List ℝ}
     (h : Neighbors xs ys) (A : Set ℝ) :
-    noisySum (m := Measure) v xs A ≤
-      ENNReal.ofReal (Real.exp ε) * noisySum (m := Measure) v ys A +
+    noisySum (m := Measure) (v : ℝ) xs A ≤
+      ENNReal.ofReal (Real.exp ε) * noisySum (m := Measure) (v : ℝ) ys A +
         ENNReal.ofReal (Real.exp (-(ε - 1 / (2 * v)) ^ 2 * v / 2))
 ```
 :::
@@ -72,7 +72,7 @@ Read in `Measure`, a program is a measure of Mathlib, and so are the distributio
 ```anchor noisySum_spec
 /-- The invariant of the loop is the expectation of `Q` at the end, from the current `total`. -/
 lemma noisySum_spec (v : ℝ≥0) (xs : List ℝ) {Q : ℝ → ℝ≥0∞} (hQ : Measurable Q) :
-    ⦃ exactly (∫⁻ z, Q z ∂gaussianReal (clippedSum xs) v) ⦄ noisySum (m := Measure) v xs
+    ⦃ exactly (∫⁻ z, Q z ∂gaussianReal (clippedSum xs) v) ⦄ noisySum (m := Measure) (v : ℝ) xs
       ⦃ fun z ↦ exactly (Q z) ⦄ := by
   have hmeas (c : ℝ) : Measurable fun total ↦ ∫⁻ z, Q z ∂gaussianReal (total + c) v :=
     (Measure.measurable_lintegral hQ).comp (by fun_prop)
@@ -91,7 +91,7 @@ noncomputable def clippedSum (xs : List ℝ) : ℝ := (xs.map fun x ↦ min 1 (m
 ```anchor noisySum_eq_gaussianReal
 /-- The law of the output is a Gaussian, centered at the sum of the clipped values. -/
 lemma noisySum_eq_gaussianReal (v : ℝ≥0) (xs : List ℝ) :
-    noisySum (m := Measure) v xs = gaussianReal (clippedSum xs) v :=
+    noisySum (m := Measure) (v : ℝ) xs = gaussianReal (clippedSum xs) v :=
   Measure.eq_of_forall_triple fun _ hQ ↦ noisySum_spec v xs hQ
 ```
 

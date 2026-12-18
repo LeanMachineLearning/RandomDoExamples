@@ -31,7 +31,7 @@ point of the square `[-1, 1) ^ 2` until it is in the unit disc, then rescale it.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Distributions Scalar Set
+open MeasureTheory ProbabilityTheory Distributions UFunc Set
 open scoped ENNReal
 
 section Program

@@ -20,7 +20,7 @@ Some programs run forever with positive probability, so they cannot be run as th
 
 public section
 
-open MeasureTheory Distributions Scalar
+open MeasureTheory Distributions UFunc
 
 /-! ### Sampling -/
 

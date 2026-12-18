@@ -98,6 +98,10 @@ lemma mean_eq (n l : ℕ) (q k S : ℝ≥0∞) :
         rw [ENNReal.inv_mul_cancel (by simp) (by finiteness), one_mul]
     _ = _ := by rw [show (n : ℝ≥0∞) + (l + 1) = n + 1 + l by ring]; ring
 
+private theorem lintegral_uniformOn_Ico (n : ℕ) (f : ℕ → ℝ≥0∞) :
+    ∫⁻ i, f i ∂uniformOn (Set.Ico 0 n) =
+      (n : ℝ≥0∞)⁻¹ * ∑ i ∈ Finset.range n, f i := lintegral_uniformInterval n f
+
 -- ANCHOR: reservoir_spec
 /-- The expectation of `Q` under the output is the mean of `Q` over the stream. -/
 theorem reservoir_spec {Q : α → ℝ≥0∞} (hQ : Measurable Q) (a : α) (xs : List α) :
@@ -108,18 +112,17 @@ theorem reservoir_spec {Q : α → ℝ≥0∞} (hQ : Measurable Q) (a : α) (xs 
   · fun _ rest (kept, n) ↦
       ⌜n ≠ 0⌝ ⊓ exactly ((n * Q kept + (rest.map Q).sum) / (n + rest.length))
 -- ANCHOR_END: reservoir_spec
-  case vc1 => simp
-  case vc2 =>
+  case vc1 =>
     -- The invariant at the start of the loop.
     simp [add_comm]
-  case vc3 n hn =>
+  case vc2 n hn =>
     -- The invariant at the end of the loop gives the conclusion.
     simp [ENNReal.mul_div_right_comm, ENNReal.div_self, hn]
-  case vc7 _ x rest _ kept k _ =>
+  case vc6 _ x rest _ kept k _ =>
     -- The invariant is preserved by a round.
     have hmean := mean_eq k rest.length (Q x) (Q kept) (rest.map Q).sum
     simp (disch := exact measurable_fun_forInStep (by fun_prop) (by fun_prop)) only
-      [binderNameHint, wp_ite_mPure, lintegral_uniformInterval, List.map_cons, List.sum_cons,
+      [binderNameHint, wp_ite_mPure, lintegral_uniformOn_Ico, List.map_cons, List.sum_cons,
         List.length_cons, hmean]
     simp [n, apply_ite, ENNReal.div_eq_inv_mul]
   -- The other goals ask that the functions involved are measurable.

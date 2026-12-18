@@ -151,7 +151,6 @@ lemma ruin_spec {p : ℝ} (h0 : 0 < p) (h1 : p ≤ 1) (a : ℕ) :
   case vc6 => simp
   case vc7 coins _ hcoins =>
     -- The invariant is constant on average in a round.
-    refine ⟨by simp, ?_⟩
     simp (disch := exact measurable_fun_forInStep (by fun_prop) (by fun_prop)) only
       [binderNameHint, wp_mPure, lintegral_bernoulli h0.le h1]
     obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hcoins

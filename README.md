@@ -25,8 +25,6 @@ lake exe cache get
 lake build
 ```
 
-The library uses the expectation bounds of [RandomDo#71](https://github.com/LeanMachineLearning/RandomDo/pull/71), so `lakefile.toml` pins a commit of that pull request until it is merged.
-
 ## Simulations
 
 ```

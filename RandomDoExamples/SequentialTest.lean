@@ -41,7 +41,7 @@ The tactic `vcgen` is experimental in Lean, hence the option `experimental.vcgen
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Distributions Scalar Std.WP
+open MeasureTheory ProbabilityTheory Distributions UFunc Std.WP
 open MeasureTheory.WP ExpectationBounds
 open scoped ENNReal
 
@@ -89,13 +89,11 @@ theorem seqTest_spec (μ : Measure ℝ) [IsProbabilityMeasure μ] {eValue : ℝ 
   case vc1 => simp
   case vc4 =>
     -- The code after an infinite loop is never reached; here its value has mass `1`.
-    refine ⟨by simp, ?_⟩
     rw [lintegral_one]
     exact (prob_le_one : (mPure default : Measure ℕ) Set.univ ≤ 1)
   case vc8 => simp
   case vc9 _ E n =>
     -- `α * E` is a supermartingale, and it is at least `1` when the test rejects.
-    refine ⟨by simp, ?_⟩
     simp (disch := exact measurable_fun_forInStep (by fun_prop) (by fun_prop)) only
       [binderNameHint, wp_ite_mPure]
     calc _ ≤ ∫⁻ x, ENNReal.ofReal (α * E) * ENNReal.ofReal (eValue x) ∂μ :=
@@ -126,8 +124,10 @@ theorem seqTest_apply_univ_le (μ : Measure ℝ) [IsProbabilityMeasure μ] {eVal
 /-- **Type I error of the Gaussian test**: if the mean is `0`, the test rejects with probability at
 most `α`, for every choice of `δ`. -/
 theorem gaussianTest_apply_univ_le (δ α : ℝ) :
-    gaussianTest (m := Measure) (V := NNReal) 0 δ α Set.univ ≤ ENNReal.ofReal α := by
+    gaussianTest (m := Measure) (V := ℝ) 0 δ α Set.univ ≤ ENNReal.ofReal α := by
 -- ANCHOR_END: gaussianTest_apply_univ_le
+  simp only [gaussianTest, HasGaussian.gaussian_measure_def 0 (v := 1) (by norm_num),
+    Real.toNNReal_one]
   refine seqTest_apply_univ_le (gaussianReal 0 1) (by fun_prop) (fun x ↦ (Real.exp_pos _).le) ?_ α
   have hint : Integrable (fun x ↦ Real.exp (δ * x - δ * δ / 2)) (gaussianReal 0 1) := by
     simp_rw [Real.exp_sub]

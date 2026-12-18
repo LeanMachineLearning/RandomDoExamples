@@ -58,12 +58,19 @@ theorem fairCoin_eq_map_cond (p : ℝ) :
     fairCoin (m := Measure) p =
       (((bernoulli p : Measure Bool).prod (bernoulli p : Measure Bool))[|{x | x.1 != x.2}]).map
         Prod.fst := by
-  unfold fairCoin
-  dsimp only [mBind_def, mPure_def, Measure.mForIn_eq_loop]
-  rw [Measure.bind_bind_eq_prod_bind _ _ .of_discrete,
-    Measure.loop_reject _ (p := fun x : Bool × Bool ↦ (x.1 != x.2) = true)
-      (h := fun x ↦ (some x.1, ())) .of_discrete (by fun_prop),
-    Measure.bind_map (by fun_prop) (by fun_prop), ← Measure.bind_dirac_eq_map _ measurable_fst]
+  by_cases hp : p ∈ unitInterval
+  · have := HasBernoulli.isProbabilityMeasure hp
+    unfold fairCoin
+    dsimp only [mBind_def, mPure_def, Measure.mForIn_eq_loop]
+    rw [Measure.bind_bind_eq_prod_bind _ _ .of_discrete,
+      Measure.loop_reject _ (p := fun x : Bool × Bool ↦ (x.1 != x.2) = true)
+        (h := fun x ↦ (some x.1, ())) .of_discrete (by fun_prop),
+      Measure.bind_map (by fun_prop) (by fun_prop), ← Measure.bind_dirac_eq_map _ measurable_fst]
+  · simp only [fairCoin, mBind_def, mPure_def, Measure.mForIn_eq_loop,
+      HasBernoulli.bernoulli_measure_undef hp, Measure.bind_zero_left]
+    rw [Measure.loop_eq measurable_const]
+    simp [mBind_def, ProbabilityTheory.cond]
+
 
 /-- The probability that the program returns `b`, before simplification. -/
 private lemma fairCoin_singleton {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (b : Bool) :

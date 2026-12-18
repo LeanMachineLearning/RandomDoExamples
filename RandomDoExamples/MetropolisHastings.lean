@@ -34,7 +34,7 @@ The mass that a step sends from a set `A` into a set `B` is the *flow* of accept
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Distributions Scalar unitInterval Function
+open MeasureTheory ProbabilityTheory Distributions UFunc unitInterval Function
 open scoped ENNReal NNReal
 
 section Program
@@ -84,16 +84,15 @@ lemma measurable_acceptProb {γ : Type*} [MeasurableSpace γ] {f g : γ → ℝ}
 
 /-- A step of the chain is a Gaussian proposal followed by an accept-reject step. -/
 lemma mhStep_eq_bind (logπ : ℝ → ℝ) (v : ℝ≥0) (x : ℝ) :
-    mhStep (m := Measure) logπ v x =
+    mhStep (m := Measure) logπ (v : ℝ) x =
       (gaussianReal x v).bind fun y ↦ Ber(y, x, acceptProb logπ x y) := by
-  have h (y : ℝ) : Set.projIcc (0 : ℝ) 1 zero_le_one (min 1 (Real.exp (logπ y - logπ x))) =
-      acceptProb logπ x y := Set.projIcc_of_mem _ (acceptProb logπ x y).property
-  change (gaussianReal x v).bind (fun y ↦ (Ber(true, false,
-    Set.projIcc 0 1 zero_le_one (min 1 (Real.exp (logπ y - logπ x))))).bind
-      fun b ↦ Measure.dirac (if b = true then y else x)) = _
+  unfold mhStep
+  rw [HasGaussian.gaussian_measure_def_coe, mBind_def]
   congr with y : 1
-  rw [h, Measure.bind_dirac_eq_map _ (by fun_prop), map_bernoulliMeasure]
-  simp
+  have hp : min 1 (exp (logπ y - logπ x)) ∈ unitInterval := (acceptProb logπ x y).property
+  simp only [HasBernoulli.bernoulli_measure_def hp, mBind_def, mPure_def]
+  rw [Measure.bind_dirac_eq_map _ (by fun_prop), map_bernoulliMeasure]
+  simp [acceptProb]
 
 section AcceptReject
 
@@ -217,7 +216,7 @@ end Flow
 -- ANCHOR: stepKernel
 /-- One step of the chain, as a kernel: `rdo_measurable` proves that the program is measurable. -/
 noncomputable def stepKernel (hπ : Measurable logπ) (v : ℝ≥0) : Kernel ℝ ℝ where
-  toFun := mhStep (m := Measure) logπ v
+  toFun := mhStep (m := Measure) logπ (v : ℝ)
   measurable' := by rdo_measurable
 -- ANCHOR_END: stepKernel
 
@@ -230,8 +229,8 @@ open MetropolisHastings
 mass that it moves from `B` to `A`. -/
 theorem isReversible_mhStep {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : ℝ≥0) {A B : Set ℝ}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
-    ∫⁻ x in A, mhStep (m := Measure) logπ v x B ∂target logπ =
-      ∫⁻ x in B, mhStep (m := Measure) logπ v x A ∂target logπ := by
+    ∫⁻ x in A, mhStep (m := Measure) logπ (v : ℝ) x B ∂target logπ =
+      ∫⁻ x in B, mhStep (m := Measure) logπ (v : ℝ) x A ∂target logπ := by
 -- ANCHOR_END: isReversible_mhStep
   let Q : Kernel ℝ ℝ := ⟨fun x ↦ gaussianReal x v, by fun_prop⟩
   have : IsMarkovKernel Q := ⟨fun x ↦ inferInstanceAs (IsProbabilityMeasure (gaussianReal x v))⟩
@@ -241,9 +240,11 @@ theorem isReversible_mhStep {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : 
 
 /-- The target is invariant for one step of the chain. -/
 theorem bind_mhStep_target {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : ℝ≥0) :
-    (target logπ).bind (mhStep (m := Measure) logπ v) = target logπ :=
+    (target logπ).bind (mhStep (m := Measure) logπ (v : ℝ)) = target logπ :=
   have : IsMarkovKernel (stepKernel hπ v) :=
-    ⟨fun x ↦ show IsProbabilityMeasure (mhStep (m := Measure) logπ v x) by rdo_prob⟩
+    ⟨fun x ↦ show IsProbabilityMeasure (mhStep (m := Measure) logπ (v : ℝ) x) by
+      rdo_prob
+      exact .of_forall fun y ↦ (acceptProb logπ x y).property⟩
   (show (stepKernel hπ v).IsReversible (target logπ) from
     fun _ _ hA hB ↦ isReversible_mhStep hπ v hA hB).invariant
 
@@ -251,17 +252,18 @@ theorem bind_mhStep_target {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : �
 /-- **Stationarity**: a chain started from the target has the target as its law after any number of
 steps. -/
 theorem bind_mhChain_target {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : ℝ≥0) (n : ℕ) :
-    (target logπ).bind (mhChain (m := Measure) logπ v n) = target logπ := by
+    (target logπ).bind (mhChain (m := Measure) logπ (v : ℝ) n) = target logπ := by
 -- ANCHOR_END: bind_mhChain_target
-  have hstep : Measurable (mhStep (m := Measure) logπ v) := by rdo_measurable
+  have hstep : Measurable (mhStep (m := Measure) logπ (v : ℝ)) := by rdo_measurable
   -- The loop over a list `l`, whose body ignores the elements of `l`.
   let loop (l : List ℕ) (x : ℝ) : Measure ℝ :=
-    mForIn (m := Measure) l x fun _ x ↦ mhStep (m := Measure) logπ v x >>=ₘ fun y ↦ mPure (.yield y)
+    mForIn (m := Measure) l x fun _ x ↦
+      mhStep (m := Measure) logπ (v : ℝ) x >>=ₘ fun y ↦ mPure (.yield y)
   have hloop (l : List ℕ) : Measurable (loop l) := by
     dsimp only [loop]
     rdo_measurable
   have hcons (i : ℕ) (l : List ℕ) (x : ℝ) :
-      loop (i :: l) x = (mhStep (m := Measure) logπ v x).bind (loop l) := by
+      loop (i :: l) x = (mhStep (m := Measure) logπ (v : ℝ) x).bind (loop l) := by
     dsimp only [loop]
     simp only [List.mForIn_cons, mBind_def, mPure_def]
     rw [Measure.bind_dirac_eq_map _ measurable_forInStep_yield, Measure.bind_map (by fun_prop)
@@ -272,6 +274,6 @@ theorem bind_mhChain_target {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : 
     | cons i l ih =>
       rw [funext (hcons i l), ← Measure.bind_bind hstep.aemeasurable (hloop l).aemeasurable,
         bind_mhStep_target hπ, ih]
-  have hchain : mhChain (m := Measure) logπ v n = loop (List.range n) :=
+  have hchain : mhChain (m := Measure) logπ (v : ℝ) n = loop (List.range n) :=
     funext fun x ↦ Measure.bind_dirac
   rw [hchain, key]

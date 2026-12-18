@@ -69,7 +69,7 @@ The mass of the program is the probability that it rejects. If the hypothesis is
 :::htmlDiv (class := "theorem")
 ```anchorTerm gaussianTest_apply_univ_le
 theorem gaussianTest_apply_univ_le (δ α : ℝ) :
-    gaussianTest (m := Measure) (V := NNReal) 0 δ α Set.univ ≤ ENNReal.ofReal α
+    gaussianTest (m := Measure) (V := ℝ) 0 δ α Set.univ ≤ ENNReal.ofReal α
 ```
 :::
 

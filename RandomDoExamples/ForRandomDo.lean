@@ -46,18 +46,18 @@ theorem MeasureTheory.Measure.bind_bind_eq_prod_bind {α β γ : Type*} [Measura
 theorem lintegral_bernoulli {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (f : Bool → ℝ≥0∞) :
     ∫⁻ b, f b ∂(bernoulli p : Measure Bool) =
       ENNReal.ofReal p * f true + ENNReal.ofReal (1 - p) * f false := by
-  rw [HasBernoulli.bernoulli_measure, Set.projIcc_of_mem _ ⟨h0, h1⟩, bernoulliMeasure_def,
+  rw [HasBernoulli.bernoulli_measure_def (p := p) ⟨h0, h1⟩, bernoulliMeasure_def,
     lintegral_add_measure]
   simp only [lintegral_smul_measure, lintegral_dirac, ENNReal.smul_def, smul_eq_mul]
   congr 2 <;> rw [ENNReal.ofReal] <;> congr 1 <;> ext <;> simp [h0, h1]
 
 theorem bernoulli_singleton_true {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     (bernoulli p : Measure Bool) {true} = ENNReal.ofReal p := by
-  simp [← lintegral_indicator_one, lintegral_bernoulli h0 h1, -HasBernoulli.bernoulli_measure]
+  simp [← lintegral_indicator_one, lintegral_bernoulli h0 h1]
 
 theorem bernoulli_singleton_false {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) :
     (bernoulli p : Measure Bool) {false} = ENNReal.ofReal (1 - p) := by
-  simp [← lintegral_indicator_one, lintegral_bernoulli h0 h1, -HasBernoulli.bernoulli_measure]
+  simp [← lintegral_indicator_one, lintegral_bernoulli h0 h1]
 
 /-- Integration against the uniform distribution on `{0, …, n - 1}`. -/
 theorem lintegral_uniformInterval (n : ℕ) (f : ℕ → ℝ≥0∞) :

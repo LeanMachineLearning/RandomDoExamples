@@ -62,8 +62,8 @@ A step satisfies *detailed balance*: the mass that it moves from a set `A` to a 
 ```anchorTerm isReversible_mhStep
 theorem isReversible_mhStep {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : ℝ≥0) {A B : Set ℝ}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
-    ∫⁻ x in A, mhStep (m := Measure) logπ v x B ∂target logπ =
-      ∫⁻ x in B, mhStep (m := Measure) logπ v x A ∂target logπ
+    ∫⁻ x in A, mhStep (m := Measure) logπ (v : ℝ) x B ∂target logπ =
+      ∫⁻ x in B, mhStep (m := Measure) logπ (v : ℝ) x A ∂target logπ
 ```
 :::
 
@@ -72,7 +72,7 @@ So the target is invariant: a chain started from the target has the target as it
 :::htmlDiv (class := "theorem")
 ```anchorTerm bind_mhChain_target
 theorem bind_mhChain_target {logπ : ℝ → ℝ} (hπ : Measurable logπ) (v : ℝ≥0) (n : ℕ) :
-    (target logπ).bind (mhChain (m := Measure) logπ v n) = target logπ
+    (target logπ).bind (mhChain (m := Measure) logπ (v : ℝ) n) = target logπ
 ```
 :::
 
@@ -88,7 +88,7 @@ In Mathlib, a Markov chain is given by a kernel: a family of measures that depen
 ```anchor stepKernel
 /-- One step of the chain, as a kernel: `rdo_measurable` proves that the program is measurable. -/
 noncomputable def stepKernel (hπ : Measurable logπ) (v : ℝ≥0) : Kernel ℝ ℝ where
-  toFun := mhStep (m := Measure) logπ v
+  toFun := mhStep (m := Measure) logπ (v : ℝ)
   measurable' := by rdo_measurable
 ```
 

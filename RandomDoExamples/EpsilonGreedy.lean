@@ -209,7 +209,6 @@ theorem epsGreedy_spec {K : ℕ} (reward : ℕ → Measure ℝ)
   case vc4 => exact measurable_playRound
   case vc6 _ _ rest _ pulls mean =>
     -- One round pulls the arm `i` with probability at least `ε / K`.
-    refine ⟨?_, le_top⟩
     simp only [binderNameHint, Measure.lb_wp]
     refine (le_of_eq ?_).trans ((le_lintegral_playRound (reward := reward) (s := (pulls, mean))
       (c := rest.length * ENNReal.ofReal (ε / K)) h0 h1 hi ?_ fun s' ↦ ?_).trans_eq
@@ -269,7 +268,7 @@ end EpsilonGreedy
 -- ANCHOR: isProbabilityMeasure_epsGreedy
 /-- The program returns with probability `1`. -/
 theorem isProbabilityMeasure_epsGreedy {K : ℕ} (hK : 0 < K) (reward : ℕ → Measure ℝ)
-    [∀ i, IsProbabilityMeasure (reward i)] (ε : ℝ) (T : ℕ) :
+    [∀ i, IsProbabilityMeasure (reward i)] (ε : ℝ) (hε : ε ∈ unitInterval) (T : ℕ) :
     IsProbabilityMeasure (epsGreedy (m := Measure) K reward ε T) := by
   rdo_prob
   -- What is left is that the updates of the two tables are measurable.
